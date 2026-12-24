@@ -12,58 +12,58 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 // Blender Y[0.0..+7.8]  -> Three Z[0.0..-7.8]
 // Blender Z[0.0..+2.78] -> Three Y[0.0..+2.78]
 // ============================================================================
-const ROOM = { xMin: -3.6, xMax: 3.6, zMin: -7.8, zMax: 0.0, height: 2.78 };
+const ROOM = { xMin: -3.6, xMax: 3.6, zMin: -6.0, zMax: 0.0, height: 2.78 };
 const STAND_HEIGHT = 1.56;
 const SIT_HEIGHT = 1.08;
 const WALL_MARGIN = 0.28;
 const EXPOSURE = -0.35;
 
-// 4 rows (front Z=-1.2 -> back Z=-6.6) x 3 troffers for minimap
+// 4 rows (front Z=-0.9 -> back Z=-5.1) x 3 troffers lengthwise along X
 const TROFFER_ROWS_POS = [
-  [{ x: -2.1, z: -1.2 }, { x: 0.3, z: -1.2 }, { x: 2.4, z: -1.2 }],
-  [{ x: -2.1, z: -3.0 }, { x: 0.3, z: -3.0 }, { x: 2.4, z: -3.0 }],
-  [{ x: -2.1, z: -4.8 }, { x: 0.3, z: -4.8 }, { x: 2.4, z: -4.8 }],
-  [{ x: -2.1, z: -6.6 }, { x: 0.3, z: -6.6 }, { x: 2.4, z: -6.6 }],
+  [{ x: -2.1, z: -0.9 }, { x: 0.3, z: -0.9 }, { x: 2.4, z: -0.9 }],
+  [{ x: -2.1, z: -2.4 }, { x: 0.3, z: -2.4 }, { x: 2.4, z: -2.4 }],
+  [{ x: -2.1, z: -3.9 }, { x: 0.3, z: -3.9 }, { x: 2.4, z: -3.9 }],
+  [{ x: -2.1, z: -5.1 }, { x: 0.3, z: -5.1 }, { x: 2.4, z: -5.1 }],
 ];
 
-// 5 Curated Camera Viewpoints
+// 5 Curated Camera Viewpoints (true 7.2 x 6.0m layout)
 const PRESETS = [
   {
     name: 'Entry & Lounge',
     pos: new THREE.Vector3(-2.85, 1.56, -0.55),
-    target: new THREE.Vector3(0.80, 1.12, -4.90),
+    target: new THREE.Vector3(0.35, 1.10, -4.35),
   },
   {
     name: 'Pantry & Fridge',
-    pos: new THREE.Vector3(0.65, 1.54, -4.25),
-    target: new THREE.Vector3(-3.30, 1.16, -5.75),
+    pos: new THREE.Vector3(-0.55, 1.52, -2.25),
+    target: new THREE.Vector3(-0.65, 1.16, -5.85),
   },
   {
     name: 'Study Desks',
-    pos: new THREE.Vector3(-1.45, 1.52, -2.50),
-    target: new THREE.Vector3(2.45, 1.12, -4.45),
+    pos: new THREE.Vector3(-1.30, 1.52, -2.60),
+    target: new THREE.Vector3(2.80, 1.05, -2.90),
   },
   {
     name: 'Pink Sofa',
-    pos: new THREE.Vector3(0.55, 1.48, -4.85),
-    target: new THREE.Vector3(-2.05, 0.92, -7.25),
+    pos: new THREE.Vector3(1.10, 1.48, -3.20),
+    target: new THREE.Vector3(0.65, 0.88, -5.60),
   },
   {
     name: 'Overview',
-    pos: new THREE.Vector3(2.45, 1.58, -6.95),
-    target: new THREE.Vector3(-0.95, 1.14, -1.65),
+    pos: new THREE.Vector3(2.20, 1.56, -5.15),
+    target: new THREE.Vector3(-0.85, 1.12, -1.45),
   },
 ];
 
 // Smooth inset closed loop for Auto Pan (P)
 const AUTO_POS_CURVE = new THREE.CatmullRomCurve3(
   [
-    new THREE.Vector3(-2.30, 1.54, -1.00),
-    new THREE.Vector3(-1.80, 1.54, -4.40),
-    new THREE.Vector3(-0.40, 1.56, -6.30),
-    new THREE.Vector3(1.90, 1.56, -6.20),
-    new THREE.Vector3(2.00, 1.54, -3.50),
-    new THREE.Vector3(1.40, 1.54, -1.25),
+    new THREE.Vector3(-2.30, 1.54, -0.90),
+    new THREE.Vector3(-2.10, 1.54, -3.40),
+    new THREE.Vector3(-0.50, 1.54, -4.70),
+    new THREE.Vector3(1.75, 1.54, -4.70),
+    new THREE.Vector3(1.90, 1.54, -2.50),
+    new THREE.Vector3(1.20, 1.54, -1.10),
   ],
   true,
   'catmullrom',
@@ -72,12 +72,12 @@ const AUTO_POS_CURVE = new THREE.CatmullRomCurve3(
 
 const AUTO_TARGET_CURVE = new THREE.CatmullRomCurve3(
   [
-    new THREE.Vector3(0.90, 1.05, -4.20),
-    new THREE.Vector3(-2.80, 1.18, -5.60),
-    new THREE.Vector3(-1.60, 0.96, -7.20),
-    new THREE.Vector3(2.40, 1.05, -3.80),
-    new THREE.Vector3(-0.60, 1.05, -1.60),
-    new THREE.Vector3(-1.50, 1.10, -4.00),
+    new THREE.Vector3(0.30, 1.08, -4.20),
+    new THREE.Vector3(-1.80, 1.16, -5.40),
+    new THREE.Vector3(0.65, 0.96, -5.60),
+    new THREE.Vector3(2.40, 1.05, -2.80),
+    new THREE.Vector3(-0.60, 1.05, -1.40),
+    new THREE.Vector3(-1.60, 1.10, -3.60),
   ],
   true,
   'catmullrom',
@@ -231,7 +231,7 @@ function createAdditiveLightmapMaterial(passTextures, maxRad) {
     },
     vertexShader: LIGHTMAP_VERT,
     fragmentShader: LIGHTMAP_FRAG,
-    side: THREE.FrontSide,
+    side: THREE.DoubleSide,
     toneMapped: true,
   });
 }
@@ -1115,44 +1115,63 @@ function drawMinimap() {
   mctx.fillStyle = 'rgba(30, 41, 59, 0.72)';
   mctx.fillRect(toX(ROOM.xMin), toY(ROOM.zMin), toX(ROOM.xMax) - toX(ROOM.xMin), toY(ROOM.zMax) - toY(ROOM.zMin));
 
-  // Glass walls highlight (front right + right full wall)
-  mctx.strokeStyle = 'rgba(94, 234, 212, 0.75)';
+  // Glass walls highlight (front X=-1.4..+3.6 + full right wall Z=0..-6.0)
+  mctx.strokeStyle = 'rgba(94, 234, 212, 0.78)';
   mctx.lineWidth = 2.5;
   mctx.beginPath();
-  mctx.moveTo(toX(-1.35), toY(0)); mctx.lineTo(toX(3.6), toY(0)); mctx.lineTo(toX(3.6), toY(-7.8));
+  mctx.moveTo(toX(-1.40), toY(0)); mctx.lineTo(toX(3.6), toY(0)); mctx.lineTo(toX(3.6), toY(-6.0));
   mctx.stroke();
 
-  // Fixed pantry counter & fridge (left wall)
-  mctx.fillStyle = 'rgba(217, 179, 130, 0.65)';
-  mctx.fillRect(toX(-3.6), toY(-6.4), toX(-3.0) - toX(-3.6), toY(-4.08) - toY(-6.4));
-  mctx.fillStyle = 'rgba(148, 163, 184, 0.85)';
-  mctx.fillRect(toX(-3.6), toY(-7.58), toX(-2.98) - toX(-3.6), toY(-6.98) - toY(-7.58));
+  // Left observation window highlight
+  mctx.strokeStyle = 'rgba(148, 210, 200, 0.65)';
+  mctx.lineWidth = 2.5;
+  mctx.beginPath();
+  mctx.moveTo(toX(-3.6), toY(-2.55)); mctx.lineTo(toX(-3.6), toY(-5.20));
+  mctx.stroke();
 
-  // Movable furniture (dimmed/hidden in Co-creation Mode)
+  // Fixed BACK-WALL pantry counter, water dispenser & fridge (Z = -6.0 .. -5.4)
+  mctx.fillStyle = 'rgba(217, 179, 130, 0.78)';
+  mctx.fillRect(toX(-3.6), toY(-6.0), toX(-1.28) - toX(-3.6), toY(-5.40) - toY(-6.0));
+  mctx.fillStyle = 'rgba(180, 195, 205, 0.85)';
+  mctx.fillRect(toX(-1.24), toY(-5.96), toX(-0.82) - toX(-1.24), toY(-5.52) - toY(-5.96));
+  mctx.fillStyle = 'rgba(148, 163, 184, 0.90)';
+  mctx.fillRect(toX(-0.78), toY(-6.0), toX(-0.18) - toX(-0.78), toY(-5.38) - toY(-6.0));
+
+  // Movable furniture (hidden in Co-creation Mode)
   if (!nav.coCreateMode) {
-    // Blue lounge sofas + table
-    mctx.fillStyle = 'rgba(59, 130, 246, 0.75)';
-    mctx.fillRect(toX(0.19), toY(-0.92), toX(2.05) - toX(0.19), toY(-0.12) - toY(-0.92));
-    mctx.fillRect(toX(0.18), toY(-3.84), toX(0.98) - toX(0.18), toY(-3.06) - toY(-3.84));
-    mctx.fillRect(toX(1.04), toY(-3.84), toX(1.84) - toX(1.04), toY(-3.06) - toY(-3.84));
-    mctx.fillStyle = 'rgba(241, 245, 249, 0.8)';
-    mctx.fillRect(toX(0.53), toY(-2.37), toX(1.71) - toX(0.53), toY(-1.59) - toY(-2.37));
-    // Pink sofa
-    mctx.fillStyle = 'rgba(217, 119, 138, 0.8)';
-    mctx.fillRect(toX(-2.77), toY(-7.77), toX(-1.23) - toX(-2.77), toY(-6.99) - toY(-7.77));
-    // Study desks
-    mctx.fillStyle = 'rgba(203, 213, 225, 0.65)';
-    mctx.fillRect(toX(2.84), toY(-2.46), toX(3.58) - toX(2.84), toY(-0.66) - toY(-2.46));
-    mctx.fillRect(toX(2.84), toY(-4.30), toX(3.58) - toX(2.84), toY(-2.50) - toY(-4.30));
-    mctx.fillRect(toX(2.98), toY(-6.35), toX(3.58) - toX(2.98), toY(-5.15) - toY(-6.35));
+    // Pink sofa & glass side table along BACK WALL right next to fridge
+    mctx.fillStyle = 'rgba(217, 119, 138, 0.85)';
+    mctx.fillRect(toX(-0.10), toY(-5.97), toX(1.44) - toX(-0.10), toY(-5.19) - toY(-5.97));
+    mctx.fillStyle = 'rgba(100, 116, 139, 0.85)';
+    mctx.fillRect(toX(1.50), toY(-5.92), toX(2.02) - toX(1.50), toY(-5.40) - toY(-5.92));
+
+    // Blue 3-seater, white coffee table & pair of blue armchairs
+    mctx.fillStyle = 'rgba(59, 130, 246, 0.80)';
+    mctx.fillRect(toX(0.05), toY(-0.92), toX(1.91) - toX(0.05), toY(-0.12) - toY(-0.92));
+    mctx.fillRect(toX(-0.05), toY(-3.61), toX(0.75) - toX(-0.05), toY(-2.83) - toY(-3.61));
+    mctx.fillRect(toX(0.80), toY(-3.61), toX(1.60) - toX(0.80), toY(-2.83) - toY(-3.61));
+    mctx.fillStyle = 'rgba(241, 245, 249, 0.86)';
+    mctx.fillRect(toX(0.39), toY(-2.26), toX(1.57) - toX(0.39), toY(-1.50) - toY(-2.26));
+
+    // Round grey table on left wall
+    mctx.fillStyle = 'rgba(180, 188, 196, 0.72)';
+    mctx.beginPath();
+    mctx.arc(toX(-3.14), toY(-1.90), 6, 0, Math.PI * 2);
+    mctx.fill();
+
+    // 3 Study desks along right glass wall
+    mctx.fillStyle = 'rgba(203, 213, 225, 0.70)';
+    mctx.fillRect(toX(2.84), toY(-2.10), toX(3.56) - toX(2.84), toY(-0.50) - toY(-2.10));
+    mctx.fillRect(toX(2.84), toY(-3.74), toX(3.56) - toX(2.84), toY(-2.14) - toY(-3.74));
+    mctx.fillRect(toX(2.96), toY(-5.38), toX(3.56) - toX(2.96), toY(-4.18) - toY(-5.38));
   }
 
-  // 12 live ceiling troffer indicators
+  // 12 live ceiling troffer indicators (horizontal along X!)
   TROFFER_ROWS_POS.forEach((row, ri) => {
     const on = nav.rowStates[ri];
     mctx.fillStyle = on ? 'rgba(254, 249, 195, 0.92)' : 'rgba(71, 85, 105, 0.45)';
     for (const t of row) {
-      mctx.fillRect(toX(t.x) - 2, toY(t.z) - 5, 4, 10);
+      mctx.fillRect(toX(t.x) - 6, toY(t.z) - 2, 12, 4);
     }
   });
 

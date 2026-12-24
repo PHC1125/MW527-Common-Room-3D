@@ -77,23 +77,23 @@ def setup_cameras():
     cams = [
         ("01_entry_wide.png", add_aimed_camera(
             cam_col, "Cam_01_Entry_Wide",
-            location=(-2.85, 0.55, 1.56), target=(0.80, 4.90, 1.15), lens_mm=15.5,
+            location=(-2.85, 0.55, 1.56), target=(0.35, 4.35, 1.10), lens_mm=14.5,
         )),
-        ("02_lounge_to_glass.png", add_aimed_camera(
-            cam_col, "Cam_02_Lounge_To_Glass",
-            location=(-1.45, 2.50, 1.52), target=(2.45, 4.45, 1.12), lens_mm=16.5,
+        ("02_lounge_to_pantry.png", add_aimed_camera(
+            cam_col, "Cam_02_Lounge_To_Pantry",
+            location=(0.55, 1.25, 1.58), target=(-1.15, 5.20, 1.12), lens_mm=15.0,
         )),
         ("03_back_to_front.png", add_aimed_camera(
             cam_col, "Cam_03_Back_To_Front",
-            location=(-2.35, 6.40, 1.56), target=(1.25, 1.35, 1.18), lens_mm=16.0,
+            location=(-0.55, 4.85, 1.56), target=(0.85, 0.90, 1.12), lens_mm=15.0,
         )),
-        ("04_pantry_detail.png", add_aimed_camera(
-            cam_col, "Cam_04_Pantry_Detail",
-            location=(0.65, 4.25, 1.54), target=(-3.30, 5.75, 1.18), lens_mm=17.5,
+        ("04_pantry_and_pink_sofa.png", add_aimed_camera(
+            cam_col, "Cam_04_Pantry_PinkSofa",
+            location=(-0.55, 2.25, 1.52), target=(-0.65, 5.85, 1.16), lens_mm=16.5,
         )),
         ("05_backright_to_entry.png", add_aimed_camera(
             cam_col, "Cam_05_BackRight_To_Entry",
-            location=(2.45, 6.95, 1.58), target=(-0.95, 1.65, 1.15), lens_mm=16.0,
+            location=(2.20, 5.15, 1.56), target=(-0.85, 1.45, 1.12), lens_mm=15.0,
         )),
     ]
     bpy.context.scene.camera = cams[0][1]

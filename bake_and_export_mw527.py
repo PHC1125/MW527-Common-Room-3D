@@ -28,10 +28,10 @@ ROW_TROFFERS = {
 }
 
 BASE_AREA_LIGHTS = {
-    "AdjFront_Area_1": 22.0,
-    "AdjFront_Area_2": 22.0,
-    "AdjRight_Area_1": 24.0,
-    "AdjRight_Area_2": 24.0,
+    "AdjFront_Area_1": 20.0,
+    "AdjFront_Area_2": 20.0,
+    "AdjRight_Area_1": 22.0,
+    "AdjRight_Area_2": 22.0,
 }
 
 GLASS_FROSTED_NAMES = (
@@ -78,7 +78,7 @@ def set_lighting_state(active_rows_set, base_on, mat_on, mat_off, troffer_tube_s
     for r in (1, 2, 3, 4):
         is_on = r in active_rows_set
         target_mat = mat_on if is_on else mat_off
-        energy = 38.0 if is_on else 0.0
+        energy = 34.0 if is_on else 0.0
         for tname in ROW_TROFFERS[r]:
             tobj = bpy.data.objects.get(tname)
             if tobj and tobj.type == 'MESH' and tname in troffer_tube_slot:
