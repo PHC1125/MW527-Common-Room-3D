@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MW 527 Common Room — Interactive 3D Tour</title>
+    <script type="module" crossorigin src="./assets/index-CcY7subo.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-C_yveXMu.css">
+  </head>
+  <body>
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- Shutter Flash Overlay -->
+    <div id="shutter-flash"></div>
+
+    <!-- Initial Loading Overlay -->
+    <div id="loading-overlay">
+      <div class="loading-card">
+        <div class="loading-badge">HKU MENG WAH COMPLEX</div>
+        <h1>MW 527 Common Room</h1>
+        <p class="loading-sub">Loading Cycles OIDN-baked 3D scene &amp; interactive lighting passes...</p>
+        <div class="progress-track">
+          <div id="progress-fill"></div>
+        </div>
+        <div id="progress-text">0%</div>
+      </div>
+    </div>
+
+    <!-- Non-blocking Toast -->
+    <div id="scene-toast" class="glass-panel scene-toast hidden">
+      <div id="scene-toast-spinner" class="spinner"></div>
+      <span id="scene-toast-text">Loading...</span>
+    </div>
+
+    <!-- Center Crosshair (Pointer Lock) -->
+    <div id="crosshair" class="hidden"></div>
+
+    <!-- Main HUD -->
+    <div id="hud">
+      <!-- Top Left Brand & Inspector -->
+      <div class="top-left">
+        <div class="glass-panel brand-panel">
+          <div class="brand-dot"></div>
+          <div>
+            <div class="brand-title">MW 527 Common Room</div>
+            <div id="brand-meta" class="brand-meta">HKU Meng Wah &bull; All Lights On</div>
+          </div>
+        </div>
+        <div id="inspect-pill" class="glass-panel inspect-pill hidden">
+          <span class="inspect-label">Inspecting</span>
+          <span id="inspect-name">—</span>
+        </div>
+      </div>
+
+      <!-- Co-creation Studio Panel -->
+      <aside id="cocreate-panel" class="glass-panel cocreate-panel hidden" aria-label="Co-creation Studio">
+        <div class="cc-header">
+          <div class="cc-title">CO-CREATION STUDIO</div>
+          <div class="cc-subtitle">Lounge &amp; desk furniture cleared — decorate freely</div>
+        </div>
+
+        <div id="cc-stick-banner" class="cc-stick-banner hidden">
+          <span>Click any wall, glass, or surface to stick image</span>
+          <button id="btn-cancel-stick" class="cc-mini-btn">Cancel (Esc)</button>
+        </div>
+
+        <div class="cc-section">
+          <div class="cc-section-title">Default Items</div>
+          <div class="cc-grid">
+            <button class="cc-btn" data-spawn="blue_armchair">Blue Armchair</button>
+            <button class="cc-btn" data-spawn="blue_sofa">Blue 3-Seater</button>
+            <button class="cc-btn" data-spawn="pink_sofa">Pink 2-Seater</button>
+            <button class="cc-btn" data-spawn="coffee_table">Coffee Table</button>
+            <button class="cc-btn" data-spawn="study_desk">Study Desk</button>
+            <button class="cc-btn" data-spawn="desk_chair">Office Chair</button>
+            <button class="cc-btn" data-spawn="whiteboard">Whiteboard</button>
+            <button class="cc-btn" data-spawn="plant">Potted Plant</button>
+          </div>
+        </div>
+
+        <div class="cc-section">
+          <div class="cc-section-title">Import Media</div>
+          <div class="cc-stack">
+            <button id="btn-import-model" class="cc-btn cc-btn-primary">+ Import 3D Model</button>
+            <input id="input-import-model" type="file" accept=".glb,.gltf,.obj,.stl" multiple hidden />
+            <button id="btn-import-image" class="cc-btn cc-btn-primary">+ Import &amp; Stick Image</button>
+            <input id="input-import-image" type="file" accept="image/*" hidden />
+            <div class="cc-drop-hint">Tip: Drag &amp; drop .glb/.gltf/.obj/.stl or images onto the canvas</div>
+          </div>
+        </div>
+
+        <div id="cc-selection" class="cc-section cc-selection hidden">
+          <div class="cc-section-title">Selected: <span id="cc-sel-name" class="cc-sel-name">—</span></div>
+          <div class="cc-tmode-row">
+            <button class="cc-tmode-btn active" data-tmode="translate" title="Move tool (G)">Move (G)</button>
+            <button class="cc-tmode-btn" data-tmode="rotate" title="Rotate tool (R)">Rotate (R)</button>
+            <button class="cc-tmode-btn" data-tmode="scale" title="Scale tool (U)">Scale (U)</button>
+          </div>
+          <div class="cc-scale-row">
+            <span class="cc-field-label">Scale</span>
+            <input id="cc-scale-slider" class="cc-slider" type="range" min="0.2" max="3.5" step="0.02" value="1" />
+            <span id="cc-scale-val" class="cc-scale-val">1.00&times;</span>
+          </div>
+          <div class="cc-rot-row">
+            <button class="cc-btn cc-mini-btn" data-rot="-15">-15&deg;</button>
+            <button class="cc-btn cc-mini-btn" data-rot="15">+15&deg;</button>
+            <button class="cc-btn cc-mini-btn" data-rot="90">+90&deg;</button>
+            <button id="btn-snap-floor" class="cc-btn cc-mini-btn">Snap Floor</button>
+          </div>
+          <div class="cc-action-row">
+            <button id="btn-restick" class="cc-btn hidden">Re-stick</button>
+            <button id="btn-duplicate" class="cc-btn">Duplicate</button>
+            <button id="btn-delete" class="cc-btn cc-danger-btn">Delete</button>
+          </div>
+        </div>
+
+        <div class="cc-section">
+          <div class="cc-list-header">
+            <span class="cc-section-title">Placed Items (<span id="cc-count">0</span>)</span>
+            <button id="btn-clear-all" class="cc-clear-link">Clear All</button>
+          </div>
+          <div id="cc-items-list" class="cc-items-list">
+            <div class="cc-empty-hint">No items placed yet.</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Top Center Controls -->
+      <div class="top-center">
+        <div class="top-center-row">
+          <div class="glass-panel render-mode-bar" role="group" aria-label="Render Mode">
+            <button class="mode-btn active" data-render-mode="baked" title="Baked Cycles OIDN GI (M)">Baked</button>
+            <button class="mode-btn" data-render-mode="unlit" title="Flat Unlit Colors (M)">Unlit</button>
+            <button class="mode-btn" data-render-mode="wireframe" title="3D Mesh Wireframe (M)">Wireframe</button>
+            <button class="mode-btn" data-render-mode="random" title="Random Color per Object (M)">Random</button>
+          </div>
+
+          <button id="btn-auto" class="glass-btn auto-btn" title="Toggle Automatic Camera Pan (P)">
+            <span class="auto-dot"></span>Auto Pan (P)
+          </button>
+
+          <button id="btn-cocreate" class="glass-btn cocreate-btn" title="Toggle Co-creation Mode — clear lounge & decorate (B)">
+            <span class="cocreate-dot"></span>Co-creation (B)
+          </button>
+        </div>
+
+        <div id="lights-bar" class="glass-panel lights-bar" role="group" aria-label="Ceiling Light Rows">
+          <span class="bar-label">LIGHTS (6–9)</span>
+          <button class="light-btn active" data-row="0" title="Toggle Row 1 — Front lights near entry & blue sofa (6)">
+            <span class="lamp-dot"></span>R1 Front
+          </button>
+          <button class="light-btn active" data-row="1" title="Toggle Row 2 — Lounge & coffee table lights (7)">
+            <span class="lamp-dot"></span>R2 Lounge
+          </button>
+          <button class="light-btn active" data-row="2" title="Toggle Row 3 — Pantry & desks lights (8)">
+            <span class="lamp-dot"></span>R3 Pantry
+          </button>
+          <button class="light-btn active" data-row="3" title="Toggle Row 4 — Back wall & pink sofa lights (9)">
+            <span class="lamp-dot"></span>R4 Back
+          </button>
+          <button id="btn-lights-all" class="light-all-btn" title="Turn all 4 rows Off or On (0)">All Off (0)</button>
+        </div>
+      </div>
+
+      <!-- Top Right Minimap & Quick Actions -->
+      <div class="top-right">
+        <div class="glass-panel minimap-panel">
+          <div class="minimap-header">
+            <span>FLOORPLAN</span>
+            <span id="mode-badge" class="mode-badge">WALK</span>
+          </div>
+          <canvas id="minimap" width="168" height="196"></canvas>
+        </div>
+        <div class="quick-actions">
+          <button id="btn-screenshot" class="glass-btn" title="Capture clean PNG screenshot (K)">Screenshot (K)</button>
+          <button id="btn-mode" class="glass-btn" title="Toggle Walk / Free-Fly (F)">Fly Mode (F)</button>
+          <button id="btn-height" class="glass-btn" title="Toggle Stand / Sit Height (C)">Sit (C)</button>
+          <button id="btn-hud" class="glass-btn" title="Toggle HUD (H)">Hide UI (H)</button>
+        </div>
+      </div>
+
+      <!-- Bottom Left Controls & Live WASD Indicator -->
+      <div class="bottom-left glass-panel controls-panel">
+        <div class="wasd-grid">
+          <div></div>
+          <div class="keycap" data-key="KeyW">W</div>
+          <div></div>
+          <div class="keycap" data-key="KeyA">A</div>
+          <div class="keycap" data-key="KeyS">S</div>
+          <div class="keycap" data-key="KeyD">D</div>
+        </div>
+        <div class="controls-copy">
+          <div><strong>WASD / Arrows</strong> Move &bull; <strong>Shift</strong> Sprint &bull; <strong>6–9</strong> Toggle Light Rows</div>
+          <div><strong>Click / Drag</strong> Look &bull; <strong>B</strong> Co-creation &bull; <strong>K</strong> Screenshot &bull; <strong>M</strong> Shading</div>
+          <div id="fly-hint" class="muted"><strong>C</strong> Sit/Stand &bull; <strong>F</strong> Free-Fly &bull; <strong>P</strong> Auto Pan &bull; <strong>1–5</strong> Views &bull; <strong>0</strong> All Lights</div>
+        </div>
+      </div>
+
+      <!-- Bottom Right Camera Viewpoints -->
+      <div class="bottom-right glass-panel presets-panel">
+        <button class="preset-btn active" data-preset="0"><span class="pnum">1</span>Entry &amp; Lounge</button>
+        <button class="preset-btn" data-preset="1"><span class="pnum">2</span>Pantry &amp; Fridge</button>
+        <button class="preset-btn" data-preset="2"><span class="pnum">3</span>Study Desks</button>
+        <button class="preset-btn" data-preset="3"><span class="pnum">4</span>Pink Sofa</button>
+        <button class="preset-btn" data-preset="4"><span class="pnum">5</span>Overview</button>
+      </div>
+    </div>
+
+    <button id="btn-show-hud" class="glass-btn show-hud-btn hidden">Show UI (H)</button>
+
+  </body>
+</html>
