@@ -1,0 +1,10 @@
+web/node_modules/
+web/dist/
+*.blend
+*.blend1
+*.zip
+*.log
+*_log.txt
+__pycache__/
+.DS_Store
+Thumbs.db
